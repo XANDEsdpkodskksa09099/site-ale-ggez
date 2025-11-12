@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animação Fanta Cinemática</title>
+<style>
+body {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: linear-gradient(to bottom right, #8aa6c1, #f5e6ca);
+  overflow: hidden;
+  font-family: "Poppins", sans-serif;
+}
+
+/* CONTAINER GERAL */
+.fanta-container {
+  position: relative;
+  width: 260px;
+  height: 450px;
+}
+
+/* LATA DE FANTA */
+.fanta {
+  position: absolute;
+  width: 220px;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%) rotate(0deg);
+  transition: transform 2s ease, opacity 1s ease;
+  cursor: pointer;
+  z-index: 3;
+}
+
+/* COPO */
+.copo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 210px;
+  border-radius: 0 0 50px 50px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.3);
+  z-index: 1;
+}
+
+/* LÍQUIDO CENTRALIZADO */
+.liquido {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(to top, #ff7b00, #ffb84d);
+  border-radius: 0 0 40px 40px;
+  transition: height 3.5s ease;
+  overflow: hidden;
+}
+
+/* ANIMAÇÃO DO LÍQUIDO CAINDO */
+.liquido-caindo {
+  position: absolute;
+  top: 150px;
+  left: 50%;
+  width: 25px;
+  height: 0;
+  background: linear-gradient(to bottom, #ffb84d, #ff7b00);
+  border-radius: 10px;
+  transform: translateX(-50%);
+  opacity: 0;
+  z-index: 2;
+}
+
+@keyframes derramar {
+  0% { height: 0; opacity: 0; }
+  10% { opacity: 1; }
+  60% { height: 200px; opacity: 1; }
+  100% { height: 200px; opacity: 0; }
+}
+
+/* BOLHAS */
+.bolha {
+  position: absolute;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  animation: bolhas 6s infinite ease-in;
+  opacity: 0;
+}
+
+@keyframes bolhas {
+  0% { transform: translateY(0); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(-180px); opacity: 0; }
+}
+
+/* TEXTO */
+.texto {
+  position: absolute;
+  top: 80px;
+  width: 100%;
+  text-align: center;
+  font-size: 30px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 10px #c77dff, 0 0 25px #a855f7;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+/* SEGUNDA PARTE - BURACO E SURGIMENTO */
+.buraco {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle at center, #000 40%, transparent 70%);
+  border-radius: 50%;
+  opacity: 0;
+  z-index: 10;
+}
+
+.buraco.ativo {
+  animation: abrirBuraco 2s ease forwards;
+}
+
+@keyframes abrirBuraco {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+/* SURGIMENTO DA FANTA DO BURACO */
+.fanta-surgindo {
+  animation: sairDoBuraco 2s ease forwards;
+}
+
+@keyframes sairDoBuraco {
+  0% {
+    transform: translate(-50%, 100%) scale(0.3);
+    opacity: 0;
+  }
+  50% {
+    transform: translate(-50%, 0%) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 0%) scale(1);
+  }
+}
+
+/* TEXTO FINAL */
+.texto-final {
+  position: absolute;
+  top: 100px;
+  width: 100%;
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 15px #ff6b00, 0 0 30px #ffa500, 0 0 50px #ffbb33;
+  opacity: 0;
+  transition: opacity 1s ease;
+  z-index: 20;
+}
+
+/* ROTAÇÃO */
+.fanta.girando {
+  transform: translateX(-50%) rotate(210deg);
+}
+</style>
+</head>
+
+<body>
+<div class="fanta-container">
+  <img src="fanta.png" class="fanta" id="fanta">
+  <div class="copo" id="copo">
+    <div class="liquido" id="liquido"></div>
+  </div>
+  <div class="liquido-caindo" id="derramando"></div>
+  <div class="texto" id="texto">Que tal uma Fanta?</div>
+
+  <!-- NOVA PARTE -->
+  <div class="buraco" id="buraco"></div>
+  <div class="texto-final" id="textoFinal">Fanta — o melhor refri!</div>
+</div>
+
+<script>
+const fanta = document.getElementById("fanta");
+const liquido = document.getElementById("liquido");
+const texto = document.getElementById("texto");
+const textoFinal = document.getElementById("textoFinal");
+const derramando = document.getElementById("derramando");
+const copo = document.getElementById("copo");
+const buraco = document.getElementById("buraco");
+
+fanta.addEventListener("mouseenter", () => {
+  fanta.classList.add("girando");
+
+  // Etapa 1: Derrama o líquido
+  setTimeout(() => {
+    derramando.style.animation = "derramar 3s ease forwards";
+
+    setTimeout(() => {
+      liquido.style.height = "70%";
+
+      // Bolhas
+      for (let i = 0; i < 10; i++) {
+        let bolha = document.createElement("div");
+        bolha.classList.add("bolha");
+        bolha.style.left = Math.random() * 120 + "px";
+        bolha.style.width = bolha.style.height = Math.random() * 12 + 6 + "px";
+        bolha.style.animationDelay = (Math.random() * 3) + "s";
+        copo.appendChild(bolha);
+        setTimeout(() => bolha.remove(), 7000);
+      }
+
+      // Após 5s aparece o texto
+      setTimeout(() => {
+        fanta.style.opacity = "0";
+        texto.style.opacity = "1";
+
+        // Depois entra a nova parte — buraco + fanta surgindo
+        setTimeout(() => {
+          texto.style.opacity = "0";
+          buraco.classList.add("ativo");
+
+          setTimeout(() => {
+            fanta.style.opacity = "1";
+            fanta.classList.add("fanta-surgindo");
+            textoFinal.style.opacity = "1";
+          }, 1800);
+        }, 5000);
+
+      }, 5000);
+
+    }, 500);
+  }, 2300);
+});
+</script>
+</body>
+</html>
